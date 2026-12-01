@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d7a6f" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icon-192.png" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◈</text></svg>" />
+    <meta
+      name="description"
+      content="Make photos fit form size limits, turn iPhone photos into JPG, merge photos into a PDF and shrink videos for WhatsApp. Nothing is uploaded."
+    />
+    <title>Pocket — make files small</title>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="brand"><span class="brand-mark">◈</span> Pocket</div>
+        <h1>Make files small.<br /><span>Nothing leaves your device.</span></h1>
+        <p class="subtitle">
+          No signup. No upload. No watermark. Everything happens right here in your browser —
+          even offline.
+        </p>
+        <div class="promises">
+          <span>🔒 Your files stay yours</span>
+          <span>⚡ Works without internet</span>
+          <span>😊 No technical stuff</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="tools">
+      <nav class="tool-nav" id="tool-nav" aria-label="Choose a tool">
+        <button type="button" class="tool-tab is-active" data-tool="photo" aria-pressed="true"><span>🪪</span>Photo size</button>
+        <button type="button" class="tool-tab" data-tool="passport" aria-pressed="false"><span>🛂</span>Passport</button>
+        <button type="button" class="tool-tab" data-tool="batch" aria-pressed="false"><span>🗂️</span>Many photos</button>
+        <button type="button" class="tool-tab" data-tool="heic" aria-pressed="false"><span>📱</span>iPhone → JPG</button>
+        <button type="button" class="tool-tab" data-tool="pdf" aria-pressed="false"><span>📄</span>Make PDF</button>
+        <button type="button" class="tool-tab" data-tool="compress" aria-pressed="false"><span>📉</span>PDF size</button>
+        <button type="button" class="tool-tab" data-tool="video" aria-pressed="false"><span>🎬</span>Video</button>
+        <button type="button" class="tool-tab" data-tool="redact" aria-pressed="false"><span>🖍️</span>Hide info</button>
+      </nav>
+
+      <!-- 2. Form-ready photos -->
+      <section class="tool" id="tool-photo" aria-labelledby="title-photo">
+        <div class="tool-head">
+          <div class="tool-icon">🪪</div>
+          <div>
+            <h2 id="title-photo">Photo for a form</h2>
+            <p>Make a photo fit a 50 KB / 100 KB / 200 KB upload limit.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="photo">
+          <input type="file" id="photo-file" accept="image/*" hidden />
+          <span class="drop-main">Drop a photo here, or <strong>tap to choose</strong></span>
+          <span class="drop-sub" id="photo-file-name">JPG, PNG, HEIC — or paste a screenshot with Ctrl+V</span>
+        </label>
+
+        <div class="extras" id="photo-extras">
+          <button type="button" class="chip" id="photo-camera">📷 Take a photo</button>
+          <input type="file" id="photo-camera-input" accept="image/*" capture="environment" hidden />
+          <button type="button" class="chip" id="photo-edit-toggle">✂️ Crop / rotate</button>
+        </div>
+
+        <div class="crop-wrap" id="photo-crop-wrap" hidden>
+          <div class="presets" id="photo-aspects">
+            <button type="button" class="chip is-active" data-aspect="original">Original shape</button>
+            <button type="button" class="chip" data-aspect="1">1 : 1</button>
+            <button type="button" class="chip" data-aspect="0.75">4 : 6</button>
+            <button type="button" class="chip" data-aspect="1.333">4 : 3</button>
+          </div>
+          <div class="crop-frame" id="photo-frame">
+            <img id="photo-crop-image" alt="Photo to crop" draggable="false" />
+            <div class="crop-guide" aria-hidden="true"></div>
+          </div>
+          <div class="crop-controls">
+            <label for="photo-crop-zoom">Zoom <input type="range" id="photo-crop-zoom" min="1" max="4" step="0.01" value="1" /></label>
+            <button type="button" class="chip" id="photo-rotate-left" title="Rotate left">↺ Left</button>
+            <button type="button" class="chip" id="photo-rotate-right" title="Rotate right">↻ Right</button>
+            <button type="button" class="chip" id="photo-crop-reset">Reset</button>
+            <button type="button" class="chip is-solid" id="photo-crop-apply">Use this crop</button>
+          </div>
+        </div>
+
+        <div class="extras" id="photo-formats">
+          <span class="hint">Save as · WebP is smaller, PNG keeps transparency</span>
+          <button type="button" class="chip is-active" data-format="jpeg">JPG</button>
+          <button type="button" class="chip" data-format="webp">WebP</button>
+          <button type="button" class="chip" data-format="png">PNG</button>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="photo-target">Maximum size (KB)</label>
+            <input type="number" id="photo-target" min="10" max="20000" value="50" inputmode="numeric" />
+            <div class="presets" id="photo-presets">
+              <button type="button" class="chip is-active" data-kb="50">50 KB</button>
+              <button type="button" class="chip" data-kb="100">100 KB</button>
+              <button type="button" class="chip" data-kb="200">200 KB</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Exact size? <span class="hint">(optional, in pixels)</span></label>
+            <div class="dims">
+              <input type="number" id="photo-width" min="1" max="10000" placeholder="Width" inputmode="numeric" />
+              <span>×</span>
+              <input type="number" id="photo-height" min="1" max="10000" placeholder="Height" inputmode="numeric" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="go" id="photo-go" disabled>Make it fit</button>
+        <p class="status" id="photo-status" role="status" aria-live="polite">Choose a photo to begin.</p>
+
+        <div class="result" id="photo-result" hidden>
+          <img id="photo-preview" alt="Your resized photo" />
+          <div class="result-info">
+            <strong id="photo-result-size"></strong>
+            <span id="photo-result-detail"></span>
+          </div>
+          <button type="button" class="download" id="photo-download">Download photo ↓</button>
+          <div class="compare" id="photo-compare" hidden>
+            <img id="photo-compare-after" alt="Compressed photo" />
+            <img id="photo-compare-before" alt="Original photo" />
+            <span class="compare-tag before">Before</span>
+            <span class="compare-tag after">After</span>
+          </div>
+          <input type="range" class="compare-range" id="photo-compare-range" min="0" max="100" value="50" hidden aria-label="Compare before and after" />
+          <div class="retry" id="photo-retry" hidden>
+            <span class="hint">Too big for the form? Try again at</span>
+            <button type="button" class="chip" data-kb="20">20 KB</button>
+            <button type="button" class="chip" data-kb="50">50 KB</button>
+            <button type="button" class="chip" data-kb="100">100 KB</button>
+            <button type="button" class="chip" data-kb="200">200 KB</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2a. Passport / visa photo -->
+      <section class="tool" id="tool-passport" aria-labelledby="title-passport" hidden>
+        <div class="tool-head">
+          <div class="tool-icon">🛂</div>
+          <div>
+            <h2 id="title-passport">Passport / visa photo</h2>
+            <p>Crop to the exact size the form wants, plus a printable sheet.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="passport">
+          <input type="file" id="passport-file" accept="image/*,.heic,.heif" hidden />
+          <span class="drop-main">Drop a photo here, or <strong>tap to choose</strong></span>
+          <span class="drop-sub" id="passport-file-name">A phone photo is fine — paste with Ctrl+V too</span>
+        </label>
+
+        <div class="extras">
+          <button type="button" class="chip" id="passport-camera">📷 Take a photo</button>
+          <input type="file" id="passport-camera-input" accept="image/*" capture="environment" hidden />
+        </div>
+
+        <div class="presets passport-presets" id="passport-presets">
+          <button type="button" class="chip is-active" data-preset="us">US · 2×2 in</button>
+          <button type="button" class="chip" data-preset="schengen">35×45 mm</button>
+          <button type="button" class="chip" data-preset="visa">50×50 mm</button>
+        </div>
+
+        <div class="crop-wrap" id="passport-crop-wrap" hidden>
+          <div class="crop-frame" id="passport-frame">
+            <img id="passport-image" alt="Photo to crop" draggable="false" />
+            <div class="crop-guide" aria-hidden="true"></div>
+            <span class="crop-badge" id="passport-size-badge">600 × 600 px</span>
+          </div>
+          <div class="crop-controls">
+            <label for="passport-zoom">Zoom <input type="range" id="passport-zoom" min="1" max="4" step="0.01" value="1" /></label>
+            <button type="button" class="chip" id="passport-reset">Reset position</button>
+            <span class="hint">Drag the photo to move it.</span>
+          </div>
+        </div>
+
+        <button type="button" class="go" id="passport-go" disabled>Make photo + print sheet</button>
+        <p class="status" id="passport-status" role="status" aria-live="polite">Choose a photo to begin.</p>
+
+        <div class="result" id="passport-result" hidden>
+          <img id="passport-preview" alt="Finished passport photo" />
+          <div class="result-info">
+            <strong id="passport-result-size"></strong>
+            <span id="passport-result-detail"></span>
+          </div>
+          <button type="button" class="download" id="passport-download">Download JPG ↓</button>
+          <button type="button" class="download" id="passport-sheet-download">Print sheet PDF ↓</button>
+        </div>
+      </section>
+
+      <!-- 2c. Batch resize -->
+      <section class="tool" id="tool-batch" aria-labelledby="title-batch" hidden>
+        <div class="tool-head">
+          <div class="tool-icon">🗂️</div>
+          <div>
+            <h2 id="title-batch">Lots of photos at once</h2>
+            <p>Shrink a whole folder and get one ZIP, ready to send or upload.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="batch">
+          <input type="file" id="batch-files" accept="image/*,.heic,.heif" multiple hidden />
+          <span class="drop-main">Drop photos here, or <strong>tap to choose</strong></span>
+          <span class="drop-sub" id="batch-file-name">Pick as many as you like</span>
+        </label>
+
+        <div class="row">
+          <div class="field">
+            <label for="batch-target">Maximum size per photo (KB)</label>
+            <div class="presets" id="batch-presets">
+              <button type="button" class="chip is-active" data-kb="50">50 KB</button>
+              <button type="button" class="chip" data-kb="100">100 KB</button>
+              <button type="button" class="chip" data-kb="200">200 KB</button>
+            </div>
+            <input type="number" id="batch-target" min="10" max="20000" value="50" inputmode="numeric" />
+          </div>
+          <div class="field note-field">
+            <span class="hint">Photos are processed one at a time so your browser stays responsive.</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="go" id="batch-go" disabled>Resize all &amp; make ZIP</button>
+          <button type="button" class="stop" id="batch-stop" hidden>Stop</button>
+        </div>
+        <div class="progress" id="batch-progress" hidden><span id="batch-progress-bar"></span></div>
+        <p class="status" id="batch-status" role="status" aria-live="polite">Add some photos to begin.</p>
+
+        <div class="result" id="batch-result" hidden>
+          <div class="result-info">
+            <strong id="batch-result-size"></strong>
+            <span id="batch-result-detail"></span>
+          </div>
+          <button type="button" class="download" id="batch-download">Download ZIP ↓</button>
+        </div>
+      </section>
+
+      <!-- 3. iPhone photo -->
+      <section class="tool" id="tool-heic" aria-labelledby="title-heic" hidden>
+        <div class="tool-head">
+          <div class="tool-icon">📱</div>
+          <div>
+            <h2 id="title-heic">iPhone photo → JPG</h2>
+            <p>Open HEIC photos anywhere — on Windows, Android or WhatsApp.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="heic">
+          <input type="file" id="heic-file" accept=".heic,.heif,image/heic,image/heif,image/*" hidden />
+          <span class="drop-main">Drop an iPhone photo, or <strong>tap to choose</strong></span>
+          <span class="drop-sub" id="heic-file-name">HEIC / HEIF files from an iPhone</span>
+        </label>
+
+        <button type="button" class="go" id="heic-go" disabled>Convert to JPG</button>
+        <p class="status" id="heic-status" role="status" aria-live="polite">Choose a photo to begin.</p>
+
+        <div class="result" id="heic-result" hidden>
+          <img id="heic-preview" alt="Converted photo" />
+          <div class="result-info">
+            <strong id="heic-result-size"></strong>
+            <span>Ready to open anywhere</span>
+          </div>
+          <button type="button" class="download" id="heic-download">Download JPG ↓</button>
+        </div>
+      </section>
+
+      <!-- 2b. Photos to PDF -->
+      <section class="tool" id="tool-pdf" aria-labelledby="title-pdf" hidden>
+        <div class="tool-head">
+          <div class="tool-icon">📄</div>
+          <div>
+            <h2 id="title-pdf">Make one PDF</h2>
+            <p>Combine photos and PDFs, reorder pages, rotate them or keep just a range.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="pdf">
+          <input type="file" id="pdf-files" accept="image/*,.heic,.heif,application/pdf,.pdf" multiple hidden />
+          <span class="drop-main">Drop photos or PDFs here, or <strong>tap to choose</strong></span>
+          <span class="drop-sub">Pick as many as you like. Every page of a PDF becomes a page you can edit.</span>
+        </label>
+
+        <ol class="page-list" id="pdf-list"></ol>
+        <p class="hint pdf-hint">Use ↑ ↓ to reorder, ↺ / ↻ to rotate, ✕ to remove, or ⤓ to save one page on its own.</p>
+
+        <div class="row">
+          <div class="field">
+            <label for="pdf-range">Keep only these pages <span class="hint">(optional, like 2-5, 8)</span></label>
+            <input type="text" id="pdf-range" placeholder="All pages" inputmode="numeric" />
+          </div>
+          <div class="field note-field">
+            <span class="hint">Want a single PDF made of several files? Just press “Make PDF” with all of them loaded.</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="go" id="pdf-go" disabled>Make PDF</button>
+          <button type="button" class="chip is-solid" id="pdf-split" disabled>Save page range</button>
+        </div>
+        <p class="status" id="pdf-status" role="status" aria-live="polite">Add at least one photo or PDF.</p>
+
+        <div class="result" id="pdf-result" hidden>
+          <div class="result-info">
+            <strong id="pdf-result-size"></strong>
+            <span id="pdf-result-detail"></span>
+          </div>
+          <button type="button" class="download" id="pdf-download">Download PDF ↓</button>
+        </div>
+      </section>
+
+      <!-- 2d. Shrink an existing PDF -->
+      <section class="tool" id="tool-compress" aria-labelledby="title-compress" hidden>
+        <div class="tool-head">
+          <div class="tool-icon">📉</div>
+          <div>
+            <h2 id="title-compress">Make a PDF smaller</h2>
+            <p>Shrink a scanned document without changing its pages.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="compress">
+          <input type="file" id="compress-file" accept="application/pdf,.pdf" hidden />
+          <span class="drop-main">Drop a PDF here, or <strong>tap to choose</strong></span>
+          <span class="drop-sub" id="compress-file-name">Works best on scanned PDFs that contain photos</span>
+        </label>
+
+        <div class="presets" id="compress-presets">
+          <button type="button" class="chip is-active" data-kb="150">Small · 150 KB/page</button>
+          <button type="button" class="chip" data-kb="80">Smaller · 80 KB/page</button>
+          <button type="button" class="chip" data-kb="40">Smallest · 40 KB/page</button>
+        </div>
+
+        <button type="button" class="go" id="compress-go" disabled>Shrink PDF</button>
+        <p class="status" id="compress-status" role="status" aria-live="polite">Choose a PDF to begin.</p>
+
+        <div class="result" id="compress-result" hidden>
+          <div class="result-info">
+            <strong id="compress-result-size"></strong>
+            <span id="compress-result-detail"></span>
+          </div>
+          <button type="button" class="download" id="compress-download">Download PDF ↓</button>
+        </div>
+      </section>
+
+      <!-- 3b. Video for WhatsApp -->
+      <section class="tool" id="tool-video" aria-labelledby="title-video" hidden>
+        <div class="tool-head">
+          <div class="tool-icon">🎬</div>
+          <div>
+            <h2 id="title-video">Video for WhatsApp</h2>
+            <p>Shrink a video until it fits under 15 MB. Nothing is uploaded.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="video">
+          <input type="file" id="video-file" accept="video/*" hidden />
+          <span class="drop-main">Drop a video here, or <strong>tap to choose</strong></span>
+          <span class="drop-sub" id="video-file-name">MP4, MOV, WebM — most phone videos work</span>
+        </label>
+
+        <div class="extras" id="audio-extras">
+          <span class="hint">Just need the sound?</span>
+          <button type="button" class="chip" id="audio-mp3" data-format="mp3" disabled>🔊 Save as MP3</button>
+          <button type="button" class="chip" id="audio-m4a" data-format="m4a" disabled>🔊 Save as M4A</button>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="video-target">Maximum size (MB)</label>
+            <div class="presets" id="video-presets">
+              <button type="button" class="chip is-active" data-mb="15">15 MB</button>
+              <button type="button" class="chip" data-mb="30">30 MB</button>
+              <button type="button" class="chip" data-mb="50">50 MB</button>
+            </div>
+            <input type="number" id="video-target" min="1" max="500" value="15" inputmode="numeric" />
+          </div>
+          <div class="field note-field">
+            <span class="hint">Uses your device's built-in video encoder when available, with a private Wasm fallback. Big videos take a moment — keep this tab open.</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="go" id="video-go" disabled>Shrink video</button>
+          <button type="button" class="stop" id="video-stop" hidden>Stop</button>
+        </div>
+        <div class="progress" id="video-progress" hidden><span id="video-progress-bar"></span></div>
+        <p class="status" id="video-status" role="status" aria-live="polite">Choose a video to begin.</p>
+
+        <div class="result" id="video-result" hidden>
+          <video id="video-preview" controls playsinline></video>
+          <div class="result-info">
+            <strong id="video-result-size"></strong>
+            <span id="video-result-detail"></span>
+          </div>
+          <button type="button" class="download" id="video-download">Download video ↓</button>
+          <div class="retry" id="video-retry" hidden>
+            <span class="hint">Need it smaller? Try again at</span>
+            <button type="button" class="chip" data-mb="5">5 MB</button>
+            <button type="button" class="chip" data-mb="10">10 MB</button>
+            <button type="button" class="chip" data-mb="15">15 MB</button>
+            <button type="button" class="chip" data-mb="30">30 MB</button>
+          </div>
+        </div>
+
+        <div class="result" id="audio-result" hidden>
+          <audio id="audio-preview" controls></audio>
+          <div class="result-info">
+            <strong id="audio-result-size"></strong>
+            <span id="audio-result-detail"></span>
+          </div>
+          <button type="button" class="download" id="audio-download">Download audio ↓</button>
+        </div>
+      </section>
+
+      <!-- 4. Hide details before sharing -->
+      <section class="tool" id="tool-redact" aria-labelledby="title-redact" hidden>
+        <div class="tool-head">
+          <div class="tool-icon">🖍️</div>
+          <div>
+            <h2 id="title-redact">Hide details before sharing</h2>
+            <p>Paint or box a name, number or face with a black marker or blur. Nothing is uploaded.</p>
+          </div>
+        </div>
+
+        <label class="drop" data-drop="redact">
+          <input type="file" id="redact-file" accept="image/*,.heic,.heif,application/pdf,.pdf" hidden />
+          <span class="drop-main">Drop a screenshot or PDF, or <strong>tap to choose</strong></span>
+          <span class="drop-sub" id="redact-file-name">PNG, JPG, HEIC or PDF</span>
+        </label>
+
+        <div class="redact-work" id="redact-work" hidden>
+          <div class="redact-toolbar">
+            <div class="presets" id="redact-tools">
+              <button type="button" class="chip is-active" data-tool="brush">Brush</button>
+              <button type="button" class="chip" data-tool="shape">Shapes</button>
+            </div>
+            <div class="presets" id="redact-modes">
+              <button type="button" class="chip is-active" data-mode="black">Black marker</button>
+              <button type="button" class="chip" data-mode="blur">Blur</button>
+            </div>
+            <div class="presets" id="redact-brush">
+              <button type="button" class="chip" data-size="small">Small</button>
+              <button type="button" class="chip is-active" data-size="medium">Medium</button>
+              <button type="button" class="chip" data-size="large">Large</button>
+            </div>
+            <div class="field redact-page-field" id="redact-page-field" hidden>
+              <label for="redact-page">Page</label>
+              <select id="redact-page"></select>
+            </div>
+            <div class="redact-actions">
+              <button type="button" class="chip" id="redact-undo" disabled>Remove last</button>
+              <button type="button" class="chip" id="redact-clear" disabled>Clear all</button>
+            </div>
+          </div>
+
+          <div class="redact-stage" id="redact-stage">
+            <img id="redact-image" alt="Your document" />
+            <svg class="redact-overlay" id="redact-overlay" aria-hidden="true"></svg>
+          </div>
+          <p class="hint redact-hint" id="redact-hint">Drag over anything you want to hide. The black marker removes it; blur only hides it visually.</p>
+          <div class="redact-marks" id="redact-marks" hidden>
+            <span class="hint">Your marks — tap ✕ to remove one</span>
+            <div class="redact-mark-list" id="redact-mark-list"></div>
+          </div>
+
+          <div class="extras" id="redact-formats">
+            <span class="hint">Save as</span>
+            <button type="button" class="chip is-active" data-format="png">PNG</button>
+            <button type="button" class="chip" data-format="jpeg">JPG</button>
+            <button type="button" class="chip" data-format="pdf" id="redact-pdf-chip" hidden>PDF</button>
+          </div>
+          <p class="hint redact-hint" id="redact-pdf-note" hidden>PDF output replaces only the page you edited; every other page stays as it was.</p>
+
+          <button type="button" class="go" id="redact-go">Apply and save</button>
+          <p class="status" id="redact-status" role="status" aria-live="polite">Paint over anything you want to hide.</p>
+
+          <div class="result" id="redact-result" hidden>
+            <img id="redact-preview" alt="Redacted result" />
+            <div class="result-info">
+              <strong id="redact-result-size"></strong>
+              <span id="redact-result-detail"></span>
+            </div>
+            <button type="button" class="download" id="redact-download">Download ↓</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p><strong>Pocket</strong> runs entirely in your browser. We have no server, no account and no analytics — there is nothing to upload to.</p>
+      <p class="footer-credit">Made by <a href="https://github.com/ashankgupta" target="_blank" rel="noopener noreferrer">Ashank Gupta</a></p>
+      <div class="offline-box">
+        <button type="button" class="chip" id="offline-button">Download for offline use</button>
+        <button type="button" class="chip" id="install-button" hidden>Add to home screen</button>
+        <p class="status" id="offline-status" role="status" aria-live="polite">One download makes every tool work without internet.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
