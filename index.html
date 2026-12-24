@@ -54,6 +54,7 @@
 
         <label class="drop" data-drop="photo">
           <input type="file" id="photo-file" accept="image/*" hidden />
+          <img class="drop-preview" id="photo-input-preview" alt="" aria-hidden="true" hidden />
           <span class="drop-main">Drop a photo here, or <strong>tap to choose</strong></span>
           <span class="drop-sub" id="photo-file-name">JPG, PNG, HEIC — or paste a screenshot with Ctrl+V</span>
         </label>
@@ -150,6 +151,7 @@
 
         <label class="drop" data-drop="passport">
           <input type="file" id="passport-file" accept="image/*,.heic,.heif" hidden />
+          <img class="drop-preview" id="passport-input-preview" alt="" aria-hidden="true" hidden />
           <span class="drop-main">Drop a photo here, or <strong>tap to choose</strong></span>
           <span class="drop-sub" id="passport-file-name">A phone photo is fine — paste with Ctrl+V too</span>
         </label>
@@ -251,6 +253,7 @@
 
         <label class="drop" data-drop="heic">
           <input type="file" id="heic-file" accept=".heic,.heif,image/heic,image/heif,image/*" hidden />
+          <img class="drop-preview" id="heic-input-preview" alt="" aria-hidden="true" hidden />
           <span class="drop-main">Drop an iPhone photo, or <strong>tap to choose</strong></span>
           <span class="drop-sub" id="heic-file-name">HEIC / HEIF files from an iPhone</span>
         </label>

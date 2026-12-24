@@ -113,6 +113,7 @@ const photoStatus = byId<HTMLElement>('photo-status');
 const photoGo = byId<HTMLButtonElement>('photo-go');
 const photoResultBox = byId<HTMLElement>('photo-result');
 const photoPreview = byId<HTMLImageElement>('photo-preview');
+const photoInputPreview = byId<HTMLImageElement>('photo-input-preview');
 const photoCompare = byId<HTMLElement>('photo-compare');
 const photoCompareRange = byId<HTMLInputElement>('photo-compare-range');
 const photoRetry = byId<HTMLElement>('photo-retry');
@@ -144,6 +145,8 @@ function loadPhoto(file: File): void {
   photoCompareRange.hidden = true;
   if (photoOriginalUrl) URL.revokeObjectURL(photoOriginalUrl);
   photoOriginalUrl = URL.createObjectURL(file);
+  photoInputPreview.src = photoOriginalUrl;
+  photoInputPreview.hidden = false;
   byId<HTMLElement>('photo-file-name').textContent = `${file.name} · ${formatBytes(file.size)}`;
   setStatus(photoStatus, 'Ready. Pick a size limit and press the button.', 'idle');
   enable(photoGo, true);
@@ -379,6 +382,9 @@ async function loadPassport(file: File): Promise<void> {
     passportResult = null;
     passportSheet = null;
     passportResultBox.hidden = true;
+    const passportInputPreview = byId<HTMLImageElement>('passport-input-preview');
+    passportInputPreview.src = URL.createObjectURL(file);
+    passportInputPreview.hidden = false;
     byId<HTMLElement>('passport-file-name').textContent = `${file.name} · ${formatBytes(file.size)}`;
     byId<HTMLElement>('passport-crop-wrap').hidden = false;
     requestAnimationFrame(() => passportSetPreset(passportPreset));
@@ -576,6 +582,9 @@ function loadHeic(file: File): void {
   heicFile = file;
   heicResult = null;
   heicResultBox.hidden = true;
+  const heicInputPreview = byId<HTMLImageElement>('heic-input-preview');
+  heicInputPreview.src = URL.createObjectURL(file);
+  heicInputPreview.hidden = false;
   byId<HTMLElement>('heic-file-name').textContent = `${file.name} · ${formatBytes(file.size)}`;
   setStatus(heicStatus, 'Ready. Tap convert when you are.', 'idle');
   enable(heicGo, true);

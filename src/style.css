@@ -249,6 +249,15 @@ input[type="text"] {
 input[type="number"]:focus-visible,
 input[type="text"]:focus-visible,
 button:focus-visible,
+.drop-preview {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--teal);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
 .drop:focus-within {
   outline: 3px solid #8ee6cb;
   outline-offset: 2px;
