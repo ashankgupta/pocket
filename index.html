@@ -16,7 +16,10 @@
   <body>
     <header class="hero">
       <div class="hero-inner">
-        <div class="brand"><span class="brand-mark">◈</span> Pocket</div>
+        <div class="hero-top">
+          <div class="brand"><span class="brand-mark">◈</span> Pocket</div>
+          <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+        </div>
         <h1>Make files small.<br /><span>Nothing leaves your device.</span></h1>
         <p class="subtitle">
           No signup. No upload. No watermark. Everything happens right here in your browser —
@@ -113,6 +116,7 @@
         </div>
 
         <button type="button" class="go" id="photo-go" disabled>Make it fit</button>
+        <div class="progress" id="photo-progress" hidden><span id="photo-progress-bar"></span></div>
         <p class="status" id="photo-status" role="status" aria-live="polite">Choose a photo to begin.</p>
 
         <div class="result" id="photo-result" hidden>
@@ -181,6 +185,7 @@
         </div>
 
         <button type="button" class="go" id="passport-go" disabled>Make photo + print sheet</button>
+        <div class="progress" id="passport-progress" hidden><span id="passport-progress-bar"></span></div>
         <p class="status" id="passport-status" role="status" aria-live="polite">Choose a photo to begin.</p>
 
         <div class="result" id="passport-result" hidden>
@@ -207,7 +212,7 @@
         <label class="drop" data-drop="batch">
           <input type="file" id="batch-files" accept="image/*,.heic,.heif" multiple hidden />
           <span class="drop-main">Drop photos here, or <strong>tap to choose</strong></span>
-          <span class="drop-sub" id="batch-file-name">Pick as many as you like</span>
+          <span class="drop-sub" id="batch-file-name">Pick as many as you like — or paste with Ctrl+V</span>
         </label>
 
         <div class="row">
@@ -255,10 +260,11 @@
           <input type="file" id="heic-file" accept=".heic,.heif,image/heic,image/heif,image/*" hidden />
           <img class="drop-preview" id="heic-input-preview" alt="" aria-hidden="true" hidden />
           <span class="drop-main">Drop an iPhone photo, or <strong>tap to choose</strong></span>
-          <span class="drop-sub" id="heic-file-name">HEIC / HEIF files from an iPhone</span>
+          <span class="drop-sub" id="heic-file-name">HEIC / HEIF files from an iPhone — or paste with Ctrl+V</span>
         </label>
 
         <button type="button" class="go" id="heic-go" disabled>Convert to JPG</button>
+        <div class="progress" id="heic-progress" hidden><span id="heic-progress-bar"></span></div>
         <p class="status" id="heic-status" role="status" aria-live="polite">Choose a photo to begin.</p>
 
         <div class="result" id="heic-result" hidden>
@@ -338,6 +344,7 @@
         </div>
 
         <button type="button" class="go" id="compress-go" disabled>Shrink PDF</button>
+        <div class="progress" id="compress-progress" hidden><span id="compress-progress-bar"></span></div>
         <p class="status" id="compress-status" role="status" aria-live="polite">Choose a PDF to begin.</p>
 
         <div class="result" id="compress-result" hidden>
@@ -432,7 +439,7 @@
         <label class="drop" data-drop="redact">
           <input type="file" id="redact-file" accept="image/*,.heic,.heif,application/pdf,.pdf" hidden />
           <span class="drop-main">Drop a screenshot or PDF, or <strong>tap to choose</strong></span>
-          <span class="drop-sub" id="redact-file-name">PNG, JPG, HEIC or PDF</span>
+          <span class="drop-sub" id="redact-file-name">PNG, JPG, HEIC or PDF — or paste with Ctrl+V</span>
         </label>
 
         <div class="redact-work" id="redact-work" hidden>
