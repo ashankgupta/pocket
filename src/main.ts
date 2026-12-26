@@ -110,6 +110,8 @@ let photoAspect: number | null = null;
 let photoFormat: ImageFormat = getPref('photo-format', 'jpeg');
 
 const photoStatus = byId<HTMLElement>('photo-status');
+const photoProgress = byId<HTMLElement>('photo-progress');
+const photoProgressBar = byId<HTMLElement>('photo-progress-bar');
 const photoGo = byId<HTMLButtonElement>('photo-go');
 const photoResultBox = byId<HTMLElement>('photo-result');
 const photoPreview = byId<HTMLImageElement>('photo-preview');
@@ -275,14 +277,21 @@ async function runPhoto(kb: number): Promise<void> {
   photoCompare.hidden = true;
   photoCompareRange.hidden = true;
   setStatus(photoStatus, 'Starting…', 'busy');
+  photoProgress.hidden = false;
+  photoProgressBar.style.width = '3%';
   try {
     const result: FitResult = await fitPhoto(photoFile, {
       targetBytes: Math.round(kb * 1024),
       width,
       height,
       format: photoFormat,
-      onProgress: (text) => setStatus(photoStatus, text, 'busy'),
+      onProgress: (text) => {
+        setStatus(photoStatus, text, 'busy');
+        const q = text.match(/quality (\d+)/);
+        if (q) photoProgressBar.style.width = `${Math.round((1 - Number(q[1]) / 100) * 90 + 5)}%`;
+      },
     });
+    photoProgressBar.style.width = '100%';
     photoResult = result.blob;
     if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
     photoPreviewUrl = URL.createObjectURL(result.blob);
@@ -305,6 +314,7 @@ async function runPhoto(kb: number): Promise<void> {
     setStatus(photoStatus, `Could not resize it: ${message(error)}`, 'error');
   } finally {
     enable(photoGo, true);
+    photoProgress.hidden = true;
   }
 }
 
@@ -347,6 +357,8 @@ const savedPreset = getPref('passport-preset', 'us');
 let passportPreset: PassportPreset = PASSPORT_PRESETS.find((preset) => preset.id === savedPreset) ?? PASSPORT_PRESETS[0];
 
 const passportStatus = byId<HTMLElement>('passport-status');
+const passportProgress = byId<HTMLElement>('passport-progress');
+const passportProgressBar = byId<HTMLElement>('passport-progress-bar');
 const passportGo = byId<HTMLButtonElement>('passport-go');
 const passportResultBox = byId<HTMLElement>('passport-result');
 const passportCropper = new Cropper(
@@ -416,6 +428,8 @@ byId<HTMLButtonElement>('passport-reset').addEventListener('click', () => passpo
 passportGo.addEventListener('click', async () => {
   if (!passportFile || !passportCropper.ready) return;
   enable(passportGo, false, 'Working…');
+  passportProgress.hidden = false;
+  passportProgressBar.style.width = '10%';
   try {
     setStatus(passportStatus, 'Cropping to the exact size…', 'busy');
     const cropped = await passportCropper.render(passportPreset.width, passportPreset.height);
@@ -425,9 +439,10 @@ passportGo.addEventListener('click', async () => {
       targetBytes: 200 * 1024,
       width: passportPreset.width,
       height: passportPreset.height,
-      onProgress: (text) => setStatus(passportStatus, text, 'busy'),
+      onProgress: (text) => { setStatus(passportStatus, text, 'busy'); passportProgressBar.style.width = '50%'; },
     });
     passportResult = result.blob;
+    passportProgressBar.style.width = '70%';
 
     setStatus(passportStatus, 'Making the print sheet…', 'busy');
     passportSheet = await makePrintSheet(
@@ -438,9 +453,10 @@ passportGo.addEventListener('click', async () => {
         columns: passportPreset.columns,
         rows: passportPreset.rows,
       },
-      (text) => setStatus(passportStatus, text, 'busy'),
+      (text) => { setStatus(passportStatus, text, 'busy'); passportProgressBar.style.width = '90%'; },
     );
 
+    passportProgressBar.style.width = '100%';
     if (passportPreviewUrl) URL.revokeObjectURL(passportPreviewUrl);
     passportPreviewUrl = URL.createObjectURL(result.blob);
     byId<HTMLImageElement>('passport-preview').src = passportPreviewUrl;
@@ -453,6 +469,7 @@ passportGo.addEventListener('click', async () => {
     setStatus(passportStatus, `Could not make the photo: ${message(error)}`, 'error');
   } finally {
     enable(passportGo, true);
+    passportProgress.hidden = true;
   }
 });
 
@@ -577,6 +594,8 @@ const heicStatus = byId<HTMLElement>('heic-status');
 const heicGo = byId<HTMLButtonElement>('heic-go');
 const heicResultBox = byId<HTMLElement>('heic-result');
 const heicPreview = byId<HTMLImageElement>('heic-preview');
+const heicProgress = byId<HTMLElement>('heic-progress');
+const heicProgressBar = byId<HTMLElement>('heic-progress-bar');
 
 function loadHeic(file: File): void {
   heicFile = file;
@@ -604,8 +623,11 @@ heicGo.addEventListener('click', async () => {
   if (!heicFile) return;
   enable(heicGo, false, 'Converting…');
   setStatus(heicStatus, 'Converting with libheif (WebAssembly)…', 'busy');
+  heicProgress.hidden = false;
+  heicProgressBar.style.width = '10%';
   try {
     heicResult = await heicToJpeg(heicFile, 0.92);
+    heicProgressBar.style.width = '100%';
     if (heicPreviewUrl) URL.revokeObjectURL(heicPreviewUrl);
     heicPreviewUrl = URL.createObjectURL(heicResult);
     heicPreview.src = heicPreviewUrl;
@@ -616,6 +638,7 @@ heicGo.addEventListener('click', async () => {
     setStatus(heicStatus, `Could not convert it: ${message(error)}`, 'error');
   } finally {
     enable(heicGo, true);
+    heicProgress.hidden = true;
   }
 });
 
@@ -874,6 +897,8 @@ let compressKb: number = getPref('compress-kb', 150);
 markChip('#compress-presets .chip', 'kb', compressKb);
 
 const compressStatus = byId<HTMLElement>('compress-status');
+const compressProgress = byId<HTMLElement>('compress-progress');
+const compressProgressBar = byId<HTMLElement>('compress-progress-bar');
 const compressGo = byId<HTMLButtonElement>('compress-go');
 const compressResultBox = byId<HTMLElement>('compress-result');
 
@@ -901,12 +926,19 @@ byId<HTMLElement>('compress-presets').addEventListener('click', (event) => {
 compressGo.addEventListener('click', async () => {
   if (!compressFile) return;
   enable(compressGo, false, 'Working…');
+  compressProgress.hidden = false;
+  compressProgressBar.style.width = '5%';
   try {
     const original = compressFile.size;
     compressResult = await compressPdf(
       { blob: compressFile, targetPerPage: Math.round(compressKb * 1024) },
-      (text) => setStatus(compressStatus, text, 'busy'),
+      (text) => {
+        setStatus(compressStatus, text, 'busy');
+        const m = text.match(/page (\d+) of (\d+)/i);
+        if (m) compressProgressBar.style.width = `${Math.round((Number(m[1]) / Number(m[2])) * 95 + 5)}%`;
+      },
     );
+    compressProgressBar.style.width = '100%';
     byId<HTMLElement>('compress-result-size').textContent = formatBytes(compressResult.size);
     byId<HTMLElement>('compress-result-detail').textContent =
       `${formatBytes(original)} → ${formatBytes(compressResult.size)} · ${Math.round((1 - compressResult.size / original) * 100)}% smaller`;
@@ -916,6 +948,7 @@ compressGo.addEventListener('click', async () => {
     setStatus(compressStatus, `Could not shrink it: ${message(error)}`, 'error');
   } finally {
     enable(compressGo, true);
+    compressProgress.hidden = true;
   }
 });
 
@@ -1630,3 +1663,31 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 void consumeSharedFiles();
+
+/* ---------------------------------------------------------------- theme toggle */
+
+const themeToggle = byId<HTMLButtonElement>('theme-toggle');
+
+const osDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme(theme: 'light' | 'dark' | 'auto'): void {
+  const root = document.documentElement;
+  const dark = theme === 'dark' || (theme === 'auto' && osDark.matches);
+  root.dataset.theme = dark ? 'dark' : 'light';
+  themeToggle.textContent = dark ? '☀️' : '🌙';
+  themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+}
+
+let currentThemePref: 'light' | 'dark' | 'auto' = (localStorage.getItem('theme') ?? 'auto') as 'light' | 'dark' | 'auto';
+applyTheme(currentThemePref);
+
+osDark.addEventListener('change', () => {
+  if (currentThemePref === 'auto') applyTheme('auto');
+});
+
+themeToggle.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  currentThemePref = dark ? 'light' : 'dark';
+  localStorage.setItem('theme', currentThemePref);
+  applyTheme(currentThemePref);
+});
